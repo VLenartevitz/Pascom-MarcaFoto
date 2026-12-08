@@ -8,7 +8,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"runtime"
+	goruntime "runtime"
 	"strings"
 	"time"
 
@@ -84,7 +84,7 @@ func DefaultConfig() Config {
 		Opacity:       0.7,
 		Quality:       92,
 		Format:        "jpeg",
-		Workers:       runtime.NumCPU(),
+		Workers:       goruntime.NumCPU(),
 		Overwrite:     false,
 	}
 }
@@ -430,7 +430,8 @@ func (a *App) OpenFolder(path string) error {
 		return err
 	}
 	// No Windows, usar explorer
-	return runtime.BrowserOpenURL(a.ctx, "file:///"+abs)
+	runtime.BrowserOpenURL(a.ctx, "file:///"+abs)
+	return nil
 }
 
 // GetVersion retorna a versão do aplicativo

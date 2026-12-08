@@ -3,9 +3,8 @@
 package main
 
 import (
-	"context"
 	"embed"
-	"runtime"
+	"log"
 
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/options"
@@ -53,6 +52,6 @@ func main() {
 	})
 
 	if err != nil {
-		runtime.LogErrorf("Erro ao iniciar aplicação: %v", err)
+		log.Printf("Erro ao iniciar aplicação: %v", err)
 	}
 }

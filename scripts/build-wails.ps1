@@ -56,8 +56,8 @@ Pop-Location
 Write-Host "`n=== Build do frontend (Vite) ===" -ForegroundColor Cyan
 Push-Location $FrontendDir
 npm run build
-if (-not (Test-Path (Join-Path $Repo "dist"))) {
-    Write-Error "Build do frontend falhou - pasta dist não criada"
+if (-not (Test-Path (Join-Path $FrontendDir "dist"))) {
+    Write-Error "Build do frontend falhou - pasta frontend\dist não criada"
     exit 1
 }
 Pop-Location

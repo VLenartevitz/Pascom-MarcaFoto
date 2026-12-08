@@ -1,8 +1,11 @@
 // Bindings TypeScript para o backend Go (Wails v2)
 // Este arquivo é gerado automaticamente pelo Wails, mas criamos manualmente para tipagem
 
+type WailsEvents = import('./types').WailsEvents;
+
 interface Window {
   backend: Backend;
+  events: WailsEvents;
 }
 
 interface Backend {

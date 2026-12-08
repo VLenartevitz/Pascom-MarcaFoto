@@ -1,9 +1,28 @@
 import { useState, useEffect, useRef } from 'react';
 import { Config, ScanResult, PreviewResult, BatchProgress, BatchReport, POSITIONS, FORMATS, PositionValue, FormatValue, Backend, WailsEvents } from './types';
 
-// Helper para acessar backend tipado
-const backend = window.backend as Backend;
-const events = window.events as WailsEvents;
+// Acesso lazy ao runtime do Wails: as bindings podem ser injetadas DEPOIS
+// deste módulo ser avaliado. Um Proxy resolve `window.backend` a cada uso,
+// em vez de congelar `undefined` no momento do import.
+const backend = new Proxy({} as Backend, {
+  get(_target, prop) {
+    const api = window.backend as unknown as Record<string, unknown> | undefined;
+    if (!api) {
+      throw new Error('Backend do Wails indisponível (window.go.app.App não encontrado)');
+    }
+    return api[prop as string];
+  },
+});
+
+const events = new Proxy({} as WailsEvents, {
+  get(_target, prop) {
+    const api = window.events as unknown as Record<string, unknown> | undefined;
+    if (!api) {
+      throw new Error('Runtime do Wails indisponível (window.runtime não encontrado)');
+    }
+    return api[prop as string];
+  },
+});
 
 const DEFAULT_CONFIG: Config = {
   position: 'bottom-right',
@@ -96,7 +115,7 @@ function App() {
       {error && (<div className="toast error" onClick={() => setError('')}>⚠ {error}</div>)}
       <main className="main">
         {step === 'select' && (
-          <section className="step-card"><h2>1. Selecionar Fotografias</h2><p className="step-desc">Escolha a pasta contendo as fotos para aplicar a marca d\u00E1gua</p>
+          <section className="step-card"><h2>1. Selecionar Fotografias</h2><p className="step-desc">Escolha a pasta contendo as fotos para aplicar a marca d'água</p>
             <button className="btn btn-primary btn-large" onClick={handleSelectInputFolder}>📁 Selecionar Pasta de Entrada</button>
             {inputDir && (<div className="selected-path"><span className="path-label">Pasta selecionada:</span><span className="path-value">{inputDir}</span></div>)}
             {scanResult && (<div className="scan-result"><div className="stat"><span className="stat-value">{scanResult.count}</span><span className="stat-label">imagens encontradas</span></div>{scanResult.ignored > 0 && (<div className="stat warning"><span className="stat-value">{scanResult.ignored}</span><span className="stat-label">ignoradas</span></div>)} {scanResult.invalid > 0 && (<div className="stat error"><span className="stat-value">{scanResult.invalid}</span><span className="stat-label">inválidas</span></div>)}</div>)}
@@ -127,8 +146,8 @@ function App() {
           </>
         )}
         {step === 'preview' && (
-          <section className="step-card preview-step"><h2>Pré-visualização</h2><p className="step-desc">Verifique como a marca d\u00E1gua ficará na foto</p>
-            <div className="preview-container">{previewImg ? (<img ref={previewPhotoRef} src={'data:image/' + (config.format === 'png' ? 'png' : 'jpeg') + ';base64,' + previewImg.base64} alt="Preview com marca d\u00E1gua" className="preview-image" />) : (<div className="preview-placeholder" onClick={handleGeneratePreview}><span>🔍 Clique para gerar pré-visualização</span></div>)}</div>
+          <section className="step-card preview-step"><h2>Pré-visualização</h2><p className="step-desc">Verifique como a marca d'água ficará na foto</p>
+            <div className="preview-container">{previewImg ? (<img ref={previewPhotoRef} src={'data:image/' + (config.format === 'png' ? 'png' : 'jpeg') + ';base64,' + previewImg.base64} alt="Preview com marca d'água" className="preview-image" />) : (<div className="preview-placeholder" onClick={handleGeneratePreview}><span>🔍 Clique para gerar pré-visualização</span></div>)}</div>
             {previewImg && (<div className="preview-info"><span>{previewImg.width} × {previewImg.height} px</span><span>Reduzido para max 800px de largura</span></div>)}
             <div className="preview-actions"><button className="btn btn-secondary" onClick={() => setStep('configure')}>← Voltar</button><button className="btn btn-primary btn-large" onClick={handleStartBatch} disabled={processing}>{processing ? 'Processando...' : 'Iniciar Processamento (' + (scanResult?.count || 0) + ' fotos)'}</button></div>
           </section>

@@ -10,6 +10,40 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      (function () {
+        function show(errType, msg, src, line, col) {
+          try {
+            var el = document.createElement('pre');
+            el.id = 'js-error-box';
+            el.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;margin:0;z-index:99999;background:#fbe9e7;color:#b71c1c;padding:12px;font:12px/1.6 monospace;white-space:pre-wrap;border:1px solid #b71c1c';
+            el.textContent = errType + ': ' + msg + '\n' + (src || '') + (line ? ':' + line + ':' + col : '') + '\n' + (window.go ? 'go: ok' : 'go: AUSENTE') + ' / ' + (window.runtime ? 'runtime: ok' : 'runtime: AUSENTE');
+            (document.body || document.documentElement).appendChild(el);
+            document.title = 'ERRO: ' + msg;
+          } catch (_) {}
+        }
+        window.onerror = function (msg, src, line, col) { show('uncaught error', msg, src, line, col); };
+        window.addEventListener('unhandledrejection', function (e) {
+          var r = e.reason;
+          show('unhandledrejection', (r && (r.message || String(r))) || 'unknown', '', 0, 0);
+        });
+        window.addEventListener('load', function () {
+          setTimeout(function () {
+            try {
+              var root = document.getElementById('root');
+              var n = root ? root.children.length : -1;
+              if (n <= 0) {
+                show('DIAG', 'root VAZIO apos load (' + n + '), readyState=' + document.readyState, '', 0, 0);
+              } else {
+                document.title = 'UI OK: ' + n + ' elementos no root';
+              }
+            } catch (err) {
+              try { document.title = 'DIAG-EXC: ' + err.message; } catch (_) {}
+            }
+          }, 2500);
+        });
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
